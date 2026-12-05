@@ -25,8 +25,7 @@
         <!-- 1. AUTH / INLOGGNING -->
         <section v-if="!isLoggedIn" id="auth-section">
           <div class="auth-desktop-split">
-            <div class="auth-image-pane">
-            </div>
+            <div class="auth-image-pane"></div>
 
             <div class="auth-content-pane">
               <div class="toggle-container">
@@ -94,22 +93,19 @@
                   </div>
                 </form>
               </div>
-                 <div class="demo-section">
-            <button type="button" class="btn-demo" @click="loginAsGuest">
-              DEMO MODE
-            </button>
-            <p class="demo-subtitle">
-              Not feeling fully committed yet?<br />
-              Explore locally without an account.
-            </p>
-          </div>
+              <div class="demo-section">
+                <button type="button" class="btn-demo" @click="loginAsGuest">
+                  DEMO MODE
+                </button>
+                <p class="demo-subtitle">
+                  Not feeling fully committed yet?<br />
+                  Explore locally without an account.
+                </p>
+              </div>
             </div>
           </div>
-
-       
         </section>
 
-  
         <template v-else>
           <!-- AKTIV SESSION -->
           <section
@@ -147,8 +143,15 @@
             </div>
 
             <!-- Form to log problem -->
-            <div class="user-grid">
-              <h2>{{ editingId ? 'Edit problem' : 'Add new problem' }}</h2>
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                width: 100%;
+              "
+            >
+              <h2>{{ editingId ? 'Edit problem' : 'New problem' }}</h2>
               <div class="user-container">
                 <form @submit.prevent="saveProblem" class="climb-form">
                   <div class="form-row">
@@ -239,37 +242,135 @@
                     />
                   </div>
 
+                  <div class="form-group full-width">
+                    <label>Problem Photo (optional)</label>
+
+                    <div
+                      style="display: flex; gap: 0.5rem; align-items: center"
+                    >
+                      <button
+                        type="button"
+                        class="btn-photo-upload"
+                        style="
+                          flex: 1;
+                          margin-bottom: 0;
+                          text-align: center;
+                          cursor: pointer;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          gap: 0.5rem;
+                          background-color: inherit;
+                          color: inherit;
+                        "
+                        @click="$refs.fileInput.click()"
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <rect
+                            x="3"
+                            y="3"
+                            width="18"
+                            height="18"
+                            rx="2"
+                            ry="2"
+                          ></rect>
+                          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                          <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <span
+                          >{{ newProblem.image ? newProblem.image.name :
+                          (existingImageUrl && !removeImage ?
+                          existingImageUrl.split('/').pop() : 'Add Photo')
+                          }}</span
+                        >
+                      </button>
+
+                      <button
+                        v-if="newProblem.image || (existingImageUrl && !removeImage)"
+                        type="button"
+                        @click="removeCurrentPhoto"
+                        class="btn-delete"
+                        title="Remove photo"
+                        style="
+                          height: 42px;
+                          width: 42px;
+                          flex-shrink: 0;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                        "
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke-width="1.5"
+                          stroke="currentColor"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref="fileInput"
+                      style="display: none"
+                      @change="e => { const f = e.target.files[0]; if (f) { newProblem.image = f; removeImage = false; } }"
+                    />
+                  </div>
+
                   <div
                     class="form-actions"
                     style="
                       display: flex;
-                      gap: 0.5rem;
-                      flex-wrap: wrap;
+                      flex-direction: column;
+                      gap: 0.6rem;
                       margin-top: 1rem;
                     "
                   >
-                    <template v-if="editingId">
+                    <div
+                      v-if="editingId"
+                      style="display: flex; gap: 0.6rem; width: 100%"
+                    >
                       <button
                         type="button"
                         @click="markAsReset"
-                        class="btn-reset"
-                        style="flex: 1"
+                        class="chip-btn"
+                        style="flex: 1; height: 42px"
                       >
                         Mark as Reset
                       </button>
                       <button
                         type="button"
                         @click="resetForm"
-                        class="btn-reset"
-                        style="flex: 1"
+                        class="chip-btn"
+                        style="flex: 1; height: 42px"
                       >
                         Cancel
                       </button>
-                    </template>
+                    </div>
+
                     <button
                       type="submit"
                       class="btn-submit"
-                      style="width: 100%; margin-top: 0.25rem"
+                      style="width: 100%"
                     >
                       {{ editingId ? 'Update Problem' : 'Log Problem' }}
                     </button>
@@ -279,12 +380,20 @@
             </div>
 
             <!-- Logged problems during session -->
-            <div class="user-grid">
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                width: 100%;
+              "
+            >
               <h2>Session Problems({{ sessionProblems.length }})</h2>
               <div class="user-container">
                 <div v-if="sessionProblems.length === 0" class="empty-state">
                   <p>No climbs logged in this session yet.</p>
                 </div>
+
                 <div v-else class="problem-cards-list">
                   <div
                     v-for="problem in sessionProblems"
@@ -292,42 +401,70 @@
                     class="problem-card"
                     @click="editProblem(problem)"
                   >
-                    <div class="card-header">
-                      <div class="card-tags">
-                        <span class="badge badge-grade"
-                          >{{ problem.grade }}</span
-                        >
-                        <span
-                          class="badge"
-                          :class="getDisplayStatus(problem).toLowerCase()"
-                        >
-                          {{ getDisplayStatus(problem) }}
-                        </span>
-                        <span class="badge badge-style"
-                          >{{ problem.style }}</span
-                        >
+                    <div class="problem-card-top">
+                      <div class="gym-and-date">
+                        <span class="card-gym">{{ problem.gym }}</span>
+                        <span class="card-date">{{ problem.date }}</span>
                       </div>
-                      <button
-                        @click.stop="deleteProblem(problem.id)"
-                        class="btn-delete"
-                        title="Delete problem"
-                      >
-                        &times;
-                      </button>
-                    </div>
-                    <div class="card-body">
-                      <p class="meta-info">
-                        <span
-                          >{{ problem.tries }} {{ problem.tries === 1 ? 'try' :
-                          'tries' }}</span
+
+                      <div class="card-actions" @click.stop>
+                        <button
+                          v-if="problem.image_url"
+                          @click="openImageModal(problem.image_url)"
+                          class="btn-icon"
+                          title="Show photo"
                         >
-                        <template v-if="problem.notes">
-                          <span class="meta-bullet">&bull;</span>
-                          <span class="problem-notes"
-                            >"{{ problem.notes }}"</span
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
                           >
-                        </template>
-                      </p>
+                            <rect
+                              x="3"
+                              y="3"
+                              width="18"
+                              height="18"
+                              rx="2"
+                              ry="2"
+                            ></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                          </svg>
+                        </button>
+                        <button
+                          @click="deleteProblem(problem.id)"
+                          class="btn-delete"
+                          title="Delete problem"
+                        >
+                          &times;
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="card-badges">
+                      <span class="badge badge-grade">{{ problem.grade }}</span>
+                      <span
+                        class="badge"
+                        :class="getDisplayStatus(problem).toLowerCase()"
+                      >
+                        {{ getDisplayStatus(problem) }}
+                      </span>
+                      <span class="badge badge-style">{{ problem.style }}</span>
+                    </div>
+
+                    <div class="card-meta">
+                      <span class="tries-badge"
+                        >{{ problem.tries }} {{ problem.tries === 1 ? 'try' :
+                        'tries' }}</span
+                      >
+                      <span v-if="problem.notes" class="problem-notes"
+                        >"{{ problem.notes }}"</span
+                      >
                     </div>
                   </div>
                 </div>
@@ -367,7 +504,7 @@
 
             <!-- Start Session Card -->
             <section id="session-setup" class="user-grid">
-              <h2>Start new session</h2>
+              <h2>New session</h2>
               <div class="user-container">
                 <form @submit.prevent="startSession" class="climb-form">
                   <div class="form-row">
@@ -398,7 +535,7 @@
                       class="btn-submit"
                       style="width: 100%"
                     >
-                      Start Session
+                      Start
                     </button>
                   </div>
                 </form>
@@ -439,7 +576,7 @@
                     <select v-model="selectedStyle" class="filter-select">
                       <option value="">All</option>
                       <option
-                        v-for="s in ['DYNO','OVERHANG','ROOF','SLAB','VERTICAL']"
+                        v-for="s in ['Dyno','Overhang','Roof','Slab','Vertical']"
                         :key="s"
                         :value="s"
                       >
@@ -469,7 +606,7 @@
                 <h2>Logged Problems</h2>
                 <div class="problem-container">
                   <div v-if="problems.length === 0" class="empty-state">
-                    <p>You have no climbs logged yet.</p>
+                    <p>No climbs logged yet.</p>
                   </div>
 
                   <div
@@ -493,46 +630,88 @@
                       class="problem-card"
                       @click="editProblem(problem)"
                     >
-                      <div class="card-header">
-                        <div class="card-tags">
-                          <span class="badge badge-grade"
-                            >{{ problem.grade }}</span
-                          >
-                          <span
-                            class="badge"
-                            :class="getDisplayStatus(problem).toLowerCase()"
-                          >
-                            {{ getDisplayStatus(problem) }}
-                          </span>
-                          <span class="badge badge-style"
-                            >{{ problem.style }}</span
-                          >
+                      <div class="problem-card-top">
+                        <div class="gym-and-date">
+                          <span class="card-gym">{{ problem.gym }}</span>
+                          <span class="card-date">{{ problem.date }}</span>
                         </div>
-                        <button
-                          @click.stop="deleteProblem(problem.id)"
-                          class="btn-delete"
-                          title="Delete problem"
-                        >
-                          &times;
-                        </button>
+
+                        <div class="card-actions" @click.stop>
+                          <button
+                            v-if="problem.image_url"
+                            @click="openImageModal(problem.image_url)"
+                            class="btn-icon"
+                            title="Show photo"
+                          >
+                            <svg
+                              width="13"
+                              height="13"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            >
+                              <rect
+                                x="3"
+                                y="3"
+                                width="18"
+                                height="18"
+                                rx="2"
+                                ry="2"
+                              ></rect>
+                              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                              <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                          </button>
+                          <button
+                            @click.stop="deleteProblem(problem.id)"
+                            class="btn-delete"
+                            title="Delete problem"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="14"
+                              height="14"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke-width="1.5"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                              />
+                            </svg>
+                          </button>
+                        </div>
                       </div>
 
-                      <div class="card-body">
-                        <h3 class="gym-title">
-                          {{ problem.gym }} - {{ problem.date }}
-                        </h3>
-                        <p class="meta-info">
-                          <span
-                            >{{ problem.tries }} {{ problem.tries === 1 ? 'try'
-                            : 'tries' }}</span
-                          >
-                          <template v-if="problem.notes">
-                            <span class="meta-bullet">&bull;</span>
-                            <span class="problem-notes"
-                              >"{{ problem.notes }}"</span
-                            >
-                          </template>
-                        </p>
+                      <div class="card-badges">
+                        <span class="badge badge-grade"
+                          >{{ problem.grade }}</span
+                        >
+                        <span
+                          class="badge"
+                          :class="getDisplayStatus(problem).toLowerCase()"
+                        >
+                          {{ getDisplayStatus(problem) }}
+                        </span>
+                        <span class="badge badge-style"
+                          >{{ problem.style }}</span
+                        >
+                      </div>
+
+                      <div class="card-meta">
+                        <span class="tries-badge"
+                          >{{ problem.tries }} {{ problem.tries === 1 ? 'try' :
+                          'tries' }}</span
+                        >
+                        <span v-if="problem.notes" class="problem-notes"
+                          >"{{ problem.notes }}"</span
+                        >
                       </div>
                     </div>
                   </div>
@@ -544,7 +723,7 @@
                 <h2>Logged sessions</h2>
                 <div class="problem-container">
                   <div v-if="sessions.length === 0" class="empty-state">
-                    <p>You have no logged sessions yet.</p>
+                    <p>No registered sessions yet.</p>
                   </div>
 
                   <div v-else class="problem-cards-list">
@@ -553,45 +732,51 @@
                       :key="session.id"
                       class="problem-card"
                     >
-                      <div class="card-header">
-                        <div class="card-tags">
-                          <span class="badge badge-grade">
-                            {{ getProblemCountText(session) }}
-                          </span>
-                          <span class="badge send">
-                            {{ getSessionSendText(session) }}
-                          </span>
+                      <div class="problem-card-top">
+                        <div class="gym-and-date">
+                          <span class="card-gym">{{ session.gym }}</span>
+                          <span class="card-date">{{ session.date }}</span>
                         </div>
-                        <button
-                          @click.stop="deleteSession(session.id)"
-                          class="btn-delete"
-                          title="Delete session"
-                        >
-                          &times;
-                        </button>
+
+                        <div class="card-actions" @click.stop>
+                          <button
+                            @click.stop="deleteSession(session.id)"
+                            class="btn-delete"
+                            title="Delete session"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="14"
+                              height="14"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke-width="1.5"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                              />
+                            </svg>
+                          </button>
+                        </div>
                       </div>
 
-                      <div class="card-body">
-                        <h3 class="gym-title">
-                          {{ session.gym }} - {{ session.date }}
-                        </h3>
-                        <p class="meta-info">
-                          <!-- <span>Status: <strong>{{ session.status || 'Finished' }}</strong></span> -->
-                        </p>
+                      <div class="card-badges">
+                        <span class="badge badge-grade">
+                          {{ getProblemCountText(session) }}
+                        </span>
+                        <span class="badge send">
+                          {{ getSessionSendText(session) }}
+                        </span>
                       </div>
 
-                      <div
-                        style="
-                          margin-top: 0.75rem;
-                          border-top: 1px solid var(--border-line-color);
-                          padding-top: 0.75rem;
-                        "
-                      >
+                      <div class="session-card-footer">
                         <button
                           type="button"
                           @click="addProblemToSession(session)"
                           class="btn-add-forgotten"
-                          style="width: 100%; font-size: 0.75rem"
                         >
                           Add forgotten climb?
                         </button>
@@ -856,6 +1041,100 @@
                   />
                 </div>
 
+                <div class="form-group full-width">
+                  <label>Problem Photo (optional)</label>
+
+                  <div style="display: flex; gap: 0.5rem; align-items: center">
+                    <button
+                      type="button"
+                      class="btn-photo-upload"
+                      style="
+                        flex: 1;
+                        margin-bottom: 0;
+                        text-align: center;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 0.5rem;
+                        background-color: inherit;
+                        color: inherit;
+                      "
+                      @click="$refs.modalFileInput.click()"
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <rect
+                          x="3"
+                          y="3"
+                          width="18"
+                          height="18"
+                          rx="2"
+                          ry="2"
+                        ></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                      </svg>
+                      <span>
+                        {{ newProblem.image ? newProblem.image.name :
+                        (existingImageUrl && !removeImage ? (() => { const file
+                        = existingImageUrl.split('?')[0].split('/').pop() || '';
+                        const match = file.match(/^problem-\d+(\.[^.]+)$/);
+                        return match ? `Attached photo (${match[1]})` : file;
+                        })() : 'Add Photo') }}
+                      </span>
+                    </button>
+
+                    <button
+                      v-if="newProblem.image || (existingImageUrl && !removeImage)"
+                      type="button"
+                      @click="removeCurrentPhoto"
+                      class="btn-delete"
+                      title="Remove photo"
+                      style="
+                        height: 42px;
+                        width: 42px;
+                        flex-shrink: 0;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                      "
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="1.5"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    ref="modalFileInput"
+                    style="display: none"
+                    @change="e => { const f = e.target.files[0]; if (f) { newProblem.image = f; removeImage = false; } }"
+                  />
+                </div>
+
                 <div
                   class="form-actions"
                   style="
@@ -891,6 +1170,49 @@
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+
+          <!-- Bild-modal -->
+          <div
+            v-if="showImageModal"
+            class="modal-overlay"
+            @click="closeImageModal"
+          >
+            <div
+              class="modal-content user-container"
+              @click.stop
+              style="text-align: center; padding: 1.5rem; position: relative"
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 1rem;
+                "
+              >
+                <h2>Problem Photo</h2>
+                <button
+                  type="button"
+                  @click="closeImageModal"
+                  class="btn-delete"
+                  style="font-size: 1.5rem"
+                >
+                  &times;
+                </button>
+              </div>
+
+              <img
+                :src="modalImageUrl"
+                alt="Bouldering problem zoom"
+                style="
+                  width: 100%;
+                  max-height: 70vh;
+                  object-fit: contain;
+                  border-radius: var(--border-radius-inner);
+                "
+              />
             </div>
           </div>
         </template>
