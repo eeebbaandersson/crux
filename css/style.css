@@ -121,7 +121,6 @@ h2 {
     grid-template-columns: repeat(3, 1fr);
     margin: 0;
     width: 100%;
-    border-top: 1px solid var(--border-line-color);
     padding-top: 1.5rem;
     gap: 1rem;
 }
@@ -248,7 +247,7 @@ h2 {
     border: 1px solid var(--border-color-card);
     border-radius: var(--border-radius-inner); 
     color: rgba(255, 255, 255, 0.7);
-    padding: 0.6rem 0.9rem;
+    height: 48px;
     font-size: 0.75rem;
     font-family: inherit;
     font-weight: 600;
@@ -279,8 +278,7 @@ h2 {
     margin: 0;
 }
 
-.problem-container, 
-.form-container, 
+.form-container,
 .user-container {
     background-color: transparent;
     border: 1px solid var(--border-color-card);
@@ -289,21 +287,31 @@ h2 {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    max-height: 700px;
     height: auto;
     box-sizing: border-box;
 }
 
-.user-container {
+.problem-container,
+#logged-sessions .user-container {
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-line-color);
+    border-radius: 0;
+    padding: 0.25rem 0 1.75rem 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 700px;
     height: auto;
+    box-sizing: border-box;
 }
 
 .problem-cards-list {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding-left: 0.25rem;
-    padding-right: 0.25rem;
+    padding-left: 0.15rem;
+    padding-right: 0.35rem;
     scrollbar-gutter: stable;
     display: flex;
     flex-direction: column;
@@ -415,8 +423,9 @@ h2 {
     border-top: 1px solid rgba(255, 255, 255, 0.04);
 }
 
-/* Bildknapp */
-.btn-icon {
+.btn-icon,
+.btn-delete,
+.btn-close-modal {
     background: transparent;
     border: 1px solid var(--border-color-card);
     border-radius: var(--border-radius-sm);
@@ -437,28 +446,16 @@ h2 {
     background-color: rgba(74, 222, 128, 0.05);
 }
 
-/* Delete-knapp med matchande kvadratisk form och röd hover */
-.btn-delete {
-    background: transparent;
-    border: 1px solid var(--border-color-card);
-    border-radius: var(--border-radius-sm);
-    color: rgba(255, 255, 255, 0.4);
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    padding: 0;
-    font-size: 1.1rem;
-    line-height: 1;
-}
-
 .btn-delete:hover {
     border-color: #f87171;
     color: #f87171;
     background-color: rgba(248, 113, 113, 0.08);
+}
+
+.btn-close-modal:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--text-primary);
+    background-color: rgba(255, 255, 255, 0.05);
 }
 
 /* Badges */
@@ -619,7 +616,7 @@ h2 {
 
 .form-actions .btn-submit,
 .form-actions .btn-reset {
-    height: 42px;
+    height: 48px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -814,7 +811,7 @@ h2 {
     color: rgba(255, 255, 255, 0.5);
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: var(--border-radius-inner);
-    padding: 0.75rem 1.5rem;
+    padding: 1rem 1.5rem;
     font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -972,10 +969,19 @@ footer p {
         margin-top: 0;
     }
 
+    /* Separata scrollbara listor på desktop */
     .problem-container,
+    #logged-sessions .user-container {
+        max-height: 560px;
+        min-height: 560px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+    }
+
+    /* Formulärboxar på desktop */
     .form-container,
-    .dashboard-grid .user-container {
-        flex: 1;
+    .dashboard-grid .user-container:not(#logged-sessions .user-container) {
         min-height: 560px;
         display: flex;
         flex-direction: column;
@@ -993,6 +999,7 @@ footer p {
     .problem-cards-list {
         flex: 1;
         min-height: 0;
+        overflow-y: auto;
         gap: 0.65rem;
     }
 

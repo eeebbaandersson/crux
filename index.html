@@ -151,7 +151,7 @@
                 width: 100%;
               "
             >
-              <h2>{{ editingId ? 'Edit problem' : 'Add new problem' }}</h2>
+              <h2>{{ editingId ? 'Edit problem' : 'New problem' }}</h2>
               <div class="user-container">
                 <form @submit.prevent="saveProblem" class="climb-form">
                   <div class="form-row">
@@ -354,86 +354,79 @@
                 </div>
 
                 <div v-else class="problem-cards-list">
-                    <div
-                      v-for="problem in sessionProblems"
-                      :key="problem.id"
-                      class="problem-card"
-                      @click="editProblem(problem)"
-                    >
-                      <!-- Topprad: Gymnamn till vänster, Åtgärder (Foto/Radera) till höger -->
-                      <div class="problem-card-top">
-                        <div class="gym-and-date">
-                          <span class="card-gym">{{ problem.gym }}</span>
-                          <span class="card-date">{{ problem.date }}</span>
-                        </div>
-
-                        <div class="card-actions" @click.stop>
-                          <button
-                            v-if="problem.image_url"
-                            @click="openImageModal(problem.image_url)"
-                            class="btn-icon"
-                            title="Show photo"
-                          >
-                            <svg
-                              width="13"
-                              height="13"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            >
-                              <rect
-                                x="3"
-                                y="3"
-                                width="18"
-                                height="18"
-                                rx="2"
-                                ry="2"
-                              ></rect>
-                              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                              <polyline points="21 15 16 10 5 21"></polyline>
-                            </svg>
-                          </button>
-                          <button
-                            @click="deleteProblem(problem.id)"
-                            class="btn-delete"
-                            title="Delete problem"
-                          >
-                            &times;
-                          </button>
-                        </div>
+                  <div
+                    v-for="problem in sessionProblems"
+                    :key="problem.id"
+                    class="problem-card"
+                    @click="editProblem(problem)"
+                  >
+                    <div class="problem-card-top">
+                      <div class="gym-and-date">
+                        <span class="card-gym">{{ problem.gym }}</span>
+                        <span class="card-date">{{ problem.date }}</span>
                       </div>
 
-                      <!-- Mellanrad: Badges (Grad, Status, Stil) -->
-                      <div class="card-badges">
-                        <span class="badge badge-grade"
-                          >{{ problem.grade }}</span
+                      <div class="card-actions" @click.stop>
+                        <button
+                          v-if="problem.image_url"
+                          @click="openImageModal(problem.image_url)"
+                          class="btn-icon"
+                          title="Show photo"
                         >
-                        <span
-                          class="badge"
-                          :class="getDisplayStatus(problem).toLowerCase()"
+                          <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <rect
+                              x="3"
+                              y="3"
+                              width="18"
+                              height="18"
+                              rx="2"
+                              ry="2"
+                            ></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                          </svg>
+                        </button>
+                        <button
+                          @click="deleteProblem(problem.id)"
+                          class="btn-delete"
+                          title="Delete problem"
                         >
-                          {{ getDisplayStatus(problem) }}
-                        </span>
-                        <span class="badge badge-style"
-                          >{{ problem.style }}</span
-                        >
-                      </div>
-
-                      <!-- Bottenrad: Försök & Anteckningar -->
-                      <div class="card-meta">
-                        <span class="tries-badge"
-                          >{{ problem.tries }} {{ problem.tries === 1 ? 'try' :
-                          'tries' }}</span
-                        >
-                        <span v-if="problem.notes" class="problem-notes"
-                          >"{{ problem.notes }}"</span
-                        >
+                          &times;
+                        </button>
                       </div>
                     </div>
+
+                    <div class="card-badges">
+                      <span class="badge badge-grade">{{ problem.grade }}</span>
+                      <span
+                        class="badge"
+                        :class="getDisplayStatus(problem).toLowerCase()"
+                      >
+                        {{ getDisplayStatus(problem) }}
+                      </span>
+                      <span class="badge badge-style">{{ problem.style }}</span>
+                    </div>
+
+                    <div class="card-meta">
+                      <span class="tries-badge"
+                        >{{ problem.tries }} {{ problem.tries === 1 ? 'try' :
+                        'tries' }}</span
+                      >
+                      <span v-if="problem.notes" class="problem-notes"
+                        >"{{ problem.notes }}"</span
+                      >
+                    </div>
                   </div>
+                </div>
               </div>
             </div>
           </section>
@@ -470,7 +463,7 @@
 
             <!-- Start Session Card -->
             <section id="session-setup" class="user-grid">
-              <h2>Start new session</h2>
+              <h2>New session</h2>
               <div class="user-container">
                 <form @submit.prevent="startSession" class="climb-form">
                   <div class="form-row">
@@ -501,7 +494,7 @@
                       class="btn-submit"
                       style="width: 100%"
                     >
-                      Start Session
+                      Start 
                     </button>
                   </div>
                 </form>
@@ -542,7 +535,7 @@
                     <select v-model="selectedStyle" class="filter-select">
                       <option value="">All</option>
                       <option
-                        v-for="s in ['DYNO','OVERHANG','ROOF','SLAB','VERTICAL']"
+                        v-for="s in ['Dyno','Overhang','Roof','Slab','Vertical']"
                         :key="s"
                         :value="s"
                       >
@@ -572,7 +565,7 @@
                 <h2>Logged Problems</h2>
                 <div class="problem-container">
                   <div v-if="problems.length === 0" class="empty-state">
-                    <p>You have no climbs logged yet.</p>
+                    <p>No climbs logged yet.</p>
                   </div>
 
                   <div
@@ -596,7 +589,6 @@
                       class="problem-card"
                       @click="editProblem(problem)"
                     >
-                      <!-- Topprad: Gymnamn till vänster, Åtgärder (Foto/Radera) till höger -->
                       <div class="problem-card-top">
                         <div class="gym-and-date">
                           <span class="card-gym">{{ problem.gym }}</span>
@@ -633,16 +625,29 @@
                             </svg>
                           </button>
                           <button
-                            @click="deleteProblem(problem.id)"
+                            @click.stop="deleteProblem(problem.id)"
                             class="btn-delete"
                             title="Delete problem"
                           >
-                            &times;
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="14"
+                              height="14"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke-width="1.5"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                              />
+                            </svg>
                           </button>
                         </div>
                       </div>
 
-                      <!-- Mellanrad: Badges (Grad, Status, Stil) -->
                       <div class="card-badges">
                         <span class="badge badge-grade"
                           >{{ problem.grade }}</span
@@ -658,7 +663,6 @@
                         >
                       </div>
 
-                      <!-- Bottenrad: Försök & Anteckningar -->
                       <div class="card-meta">
                         <span class="tries-badge"
                           >{{ problem.tries }} {{ problem.tries === 1 ? 'try' :
@@ -678,7 +682,7 @@
                 <h2>Logged sessions</h2>
                 <div class="problem-container">
                   <div v-if="sessions.length === 0" class="empty-state">
-                    <p>You have no logged sessions yet.</p>
+                    <p>No registered sessions yet.</p>
                   </div>
 
                   <div v-else class="problem-cards-list">
@@ -687,7 +691,6 @@
                       :key="session.id"
                       class="problem-card"
                     >
-                      <!-- Topprad: Gymnamn + Datum till vänster, Ta bort till höger -->
                       <div class="problem-card-top">
                         <div class="gym-and-date">
                           <span class="card-gym">{{ session.gym }}</span>
@@ -696,16 +699,29 @@
 
                         <div class="card-actions" @click.stop>
                           <button
-                            @click="deleteSession(session.id)"
+                            @click.stop="deleteSession(session.id)"
                             class="btn-delete"
                             title="Delete session"
                           >
-                            &times;
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="14"
+                              height="14"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke-width="1.5"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"
+                              />
+                            </svg>
                           </button>
                         </div>
                       </div>
 
-                      <!-- Mellanrad: Session Badges (Antal problem & Sends) -->
                       <div class="card-badges">
                         <span class="badge badge-grade">
                           {{ getProblemCountText(session) }}
@@ -715,7 +731,6 @@
                         </span>
                       </div>
 
-                      <!-- Bottenrad: Add forgotten climb-knapp -->
                       <div class="session-card-footer">
                         <button
                           type="button"
