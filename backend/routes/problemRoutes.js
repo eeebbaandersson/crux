@@ -11,6 +11,7 @@ router.post('/', problemController.createProblem);
 
 // Handle image upload, middleware runs first followed by controller
 router.post('/:id/image', uploadSingle, processImage, problemController.uploadProblemImage);
+router.delete('/:id/image', problemController.deleteProblemImage);
 
 router.get('/:id', problemController.getProblemById);
 router.put('/:id', problemController.updateProblem);
