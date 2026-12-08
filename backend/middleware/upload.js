@@ -1,5 +1,6 @@
 const multer = require('multer');
 const sharp = require('sharp');
+const crypto = require('crypto');
 
 const storage = multer.memoryStorage();
 
@@ -21,7 +22,7 @@ const processImage = async (req, res, next) => {
 
     try {
         // Create unique file name 
-        const filename = `problem-${Date.now()}.webp`;
+        const filename = `problem-${crypto.randomUUID()}.webp`;
 
         // Optimize and convert image
         const processedBuffer = await sharp(req.file.buffer)

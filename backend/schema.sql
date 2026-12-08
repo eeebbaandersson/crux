@@ -1,8 +1,3 @@
-
-DROP TABLE IF EXISTS problems;
-DROP TABLE IF EXISTS sessions;
-DROP TABLE IF EXISTS users;
-
 -- Users --
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
@@ -13,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Sessions --
 CREATE TABLE IF NOT EXISTS sessions (
     id SERIAL PRIMARY KEY,
     user_id INT NULL,
@@ -38,28 +34,42 @@ CREATE TABLE IF NOT EXISTS problems (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
-
 );
 
--- Test data -- 
+
+ALTER TABLE problems
+ADD COLUMN IF NOT EXISTS image_url VARCHAR(500) NULL;
+
+
 INSERT INTO users (username, email, password_hash)
-VALUES ('testuser' ,'test@example.com', 'hashed_secret_123');
+SELECT 'testuser', 'test@example.com', 'hashed_secret_123'
+WHERE NOT EXISTS (
+    SELECT 1 FROM users WHERE username = 'testuser' OR email = 'test@example.com'
+);
 
 INSERT INTO sessions (user_id, gym, climb_date, current_status)
-VALUES (
-    1,
-    'Klättercentret',
-    CURRENT_DATE,
-    'Active'
-);
+SELECT u.id, 'Klättercentret', CURRENT_DATE, 'Active'
+FROM users u
+WHERE u.username = 'testuser'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM sessions s
+      WHERE s.user_id = u.id
+        AND s.gym = 'Klättercentret'
+        AND s.climb_date = CURRENT_DATE
+  );
 
 INSERT INTO problems (session_id, style, grade, tries, current_status, notes)
-VALUES (
-    1,
-    'Slab',
-    '6B',
-    3,
-    'Send',
-    'Tricky start, but with an easy finish.'
-);
-
+SELECT s.id, 'Slab', '6B', 3, 'Send', 'Tricky start, but with an easy finish.'
+FROM sessions s
+JOIN users u ON u.id = s.user_id
+WHERE u.username = 'testuser'
+  AND s.gym = 'Klättercentret'
+  AND s.climb_date = CURRENT_DATE
+  AND NOT EXISTS (
+      SELECT 1
+      FROM problems p
+      WHERE p.session_id = s.id
+        AND p.style = 'Slab'
+        AND p.grade = '6B'
+  );

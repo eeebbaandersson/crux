@@ -50,15 +50,23 @@ async function getProblemById(id, context = {}) {
     return rows[0];
 }
 
+async function getProblemsByImageUrl(imageUrl) {
+    const { rows } = await db.query(
+        'SELECT id, session_id, image_url FROM problems WHERE image_url = $1',
+        [imageUrl]
+    );
+    return rows;
+}
+
 async function logNewProblem(target, problemData) {
     const sessionId = typeof target === 'object' ? target.sessionId : target;
-    const { style, grade, tries, current_status, notes, image_url = null } = problemData;
+    const { style, grade, tries, current_status, notes } = problemData;
 
     const { rows } = await db.query(
         `INSERT INTO problems (session_id, style, grade, tries, current_status, notes, image_url) 
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         VALUES ($1, $2, $3, $4, $5, $6, NULL)
          RETURNING *`,
-        [sessionId, style, grade, tries || 1, current_status || 'Send', notes, image_url]
+        [sessionId, style, grade, tries || 1, current_status || 'Send', notes]
     );
     return rows[0];
 }
@@ -66,10 +74,7 @@ async function logNewProblem(target, problemData) {
 async function updateProblem(id, context, problemData) {
     const sessionId = typeof context === 'object' ? context.sessionId : context;
     const userId = typeof context === 'object' ? context.userId : null;
-    const { style, grade, tries, current_status, notes, image_url } = problemData;
-
-    const shouldUpdateImage = Object.prototype.hasOwnProperty.call(problemData, 'image_url');
-    const nextImageUrl = shouldUpdateImage ? (image_url ?? null) : undefined;
+    const { style, grade, tries, current_status, notes } = problemData;
 
     if (sessionId) {
         const { rows } = await db.query(
@@ -79,11 +84,10 @@ async function updateProblem(id, context, problemData) {
                  tries = $3,
                  current_status = $4,
                  notes = $5,
-                 image_url = CASE WHEN $8 THEN $9 ELSE image_url END,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $6 AND session_id = $7
              RETURNING *`,
-            [style, grade, tries, current_status, notes, id, sessionId, shouldUpdateImage, nextImageUrl]
+            [style, grade, tries, current_status, notes, id, sessionId]
         );
         return rows[0];
     }
@@ -96,11 +100,10 @@ async function updateProblem(id, context, problemData) {
                  tries = $3,
                  current_status = $4,
                  notes = $5,
-                 image_url = CASE WHEN $8 THEN $9 ELSE image_url END,
                  updated_at = CURRENT_TIMESTAMP
              WHERE id = $6 AND session_id IN (SELECT id FROM sessions WHERE user_id = $7)
              RETURNING *`,
-            [style, grade, tries, current_status, notes, id, userId, shouldUpdateImage, nextImageUrl]
+            [style, grade, tries, current_status, notes, id, userId]
         );
         return rows[0];
     }
@@ -113,11 +116,10 @@ async function updateProblem(id, context, problemData) {
              tries = $3,
              current_status = $4,
              notes = $5,
-             image_url = CASE WHEN $7 THEN $8 ELSE image_url END,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $6
          RETURNING *`,
-        [style, grade, tries, current_status, notes, id, shouldUpdateImage, nextImageUrl]
+        [style, grade, tries, current_status, notes, id]
     );
     return rows[0];
 }
@@ -162,6 +164,7 @@ module.exports = {
     getProblemsByUserId,
     getProblemsBySessionId,
     getProblemById,
+    getProblemsByImageUrl,
     logNewProblem,
     updateProblem,
     deleteProblem,

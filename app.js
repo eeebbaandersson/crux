@@ -663,6 +663,7 @@ createApp({
     },
     async logNewProblem() {
       const userId = this.user.id || null;
+      const pendingImage = this.newProblem.image;
       const targetSessionId = this.activeSession
         ? this.activeSession.id
         : this.newProblem.sessionId;
@@ -704,11 +705,11 @@ createApp({
             const createProblem = await response.json();
 
             // If user included an image in the form, upload it directly
-            if (this.newProblem.image && createProblem.id) {
+            if (pendingImage && createProblem.id) {
               await this.uploadProblemImage(
                 targetSessionId,
                 createProblem.id,
-                this.newProblem.image,
+                pendingImage,
               );
             }
 
@@ -1028,6 +1029,9 @@ createApp({
       this.removeImage = true;
       if (this.$refs.fileInput) {
         this.$refs.fileInput.value = "";
+      }
+       if (this.$refs.modalFileInput) {
+        this.$refs.modalFileInput.value = "";
       }
     },
     getBackendOrigin() {

@@ -2,21 +2,56 @@ const problemService = require('../services/problemService');
 const { s3Client } = require('../config/s3.js');
 const { PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 
+const SERVER_IMAGE_KEY_REGEX =
+  /^problem-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/i;
+
+const sanitizeProblemPayload = (body = {}) => {
+  const { image_url, imageUrl, ...safeFields } = body;
+  return safeFields;
+};
+
 const extractFilenameFromUrl = (imageUrl) => {
-    if (!imageUrl || typeof imageUrl !== 'string') return null;
-    const match = imageUrl.match(/\/api\/images\/([^/?#]+)/);
-    return match ? match[1] : null;
+  if (!imageUrl || typeof imageUrl !== 'string') return null;
+  const match = imageUrl.match(/^\/api\/images\/([^/?#]+)$/);
+  if (!match) return null;
+
+  const filename = match[1];
+  return SERVER_IMAGE_KEY_REGEX.test(filename) ? filename : null;
 };
 
-const deleteImageFromBucket = async (imageUrl) => {
-    const filename = extractFilenameFromUrl(imageUrl);
-    if (!filename || !process.env.S3_BUCKET_NAME) return;
-
-    await s3Client.send(new DeleteObjectCommand({
-        Bucket: process.env.S3_BUCKET_NAME,
-        Key: filename,
-    }));
+const isImageReferencedByAnotherProblem = async (imageUrl, excludeProblemId) => {
+  if (!imageUrl || typeof problemService.getProblemsByImageUrl !== 'function') {
+    return false;
+  }
+  const matchingProblems = await problemService.getProblemsByImageUrl(imageUrl);
+  return matchingProblems.some(
+    (p) => String(p.id) !== String(excludeProblemId)
+  );
 };
+
+const deleteImageFromBucket = async (imageUrl, problemId) => {
+  const filename = extractFilenameFromUrl(imageUrl);
+  if (!filename || !process.env.S3_BUCKET_NAME) return;
+
+  const sharedElsewhere = await isImageReferencedByAnotherProblem(
+    imageUrl,
+    problemId
+  );
+  if (sharedElsewhere) {
+    console.warn(
+      `Skipping bucket delete for ${filename}: image_url is referenced by another problem.`
+    );
+    return;
+  }
+
+  await s3Client.send(
+    new DeleteObjectCommand({
+      Bucket: process.env.S3_BUCKET_NAME,
+      Key: filename,
+    })
+  );
+};
+
 exports.getProblems = async (req, res) => {
   try {
     const { sessionId, userId } = req.params;
@@ -33,31 +68,33 @@ exports.getProblems = async (req, res) => {
 
     return res
       .status(400)
-      .json({ error: "Minst sessionId eller userId krävs." });
+      .json({ error: 'Minst sessionId eller userId krävs.' });
   } catch (error) {
-    console.error("Error fetching problems:", error);
-    res.status(500).json({ error: "Kunde inte hämta problem." });
+    console.error('Error fetching problems:', error);
+    res.status(500).json({ error: 'Kunde inte hämta problem.' });
   }
 };
 
 exports.createProblem = async (req, res) => {
   try {
     const { sessionId, userId } = req.params;
-    const { style, grade } = req.body;
+    const safePayload = sanitizeProblemPayload(req.body);
+    const { style, grade } = safePayload;
 
     if (!style?.trim() || !grade?.trim()) {
       return res.status(400).json({
         error: 'Fields "style" and "grade" need to be filled in.',
       });
     }
+
     const newProblem = await problemService.logNewProblem(
       { sessionId, userId },
-      req.body,
+      safePayload
     );
     return res.status(201).json(newProblem);
   } catch (error) {
-    if (error.code === "23503") {
-      return res.status(404).json({ error: "Session not found." });
+    if (error.code === '23503') {
+      return res.status(404).json({ error: 'Session not found.' });
     }
     return res.status(500).json({ error: error.message });
   }
@@ -74,7 +111,7 @@ exports.getProblemById = async (req, res) => {
     if (!problem) {
       return res
         .status(404)
-        .json({ message: "Problem not found or unauthorized." });
+        .json({ message: 'Problem not found or unauthorized.' });
     }
     return res.json(problem);
   } catch (error) {
@@ -85,8 +122,8 @@ exports.getProblemById = async (req, res) => {
 exports.updateProblem = async (req, res) => {
   try {
     const { sessionId, userId, id } = req.params;
-    const problemData = req.body;
-    const { style, grade } = problemData;
+    const safePayload = sanitizeProblemPayload(req.body);
+    const { style, grade } = safePayload;
 
     if (!style?.trim() || !grade?.trim()) {
       return res.status(400).json({
@@ -94,21 +131,20 @@ exports.updateProblem = async (req, res) => {
       });
     }
 
-    // Skicka med både id, sessionId/userId och datan till servicen
     const updatedProblem = await problemService.updateProblem(
       id,
       { sessionId, userId },
-      problemData,
+      safePayload
     );
 
     if (!updatedProblem) {
       return res
         .status(404)
-        .json({ message: "Problem not found or unauthorized." });
+        .json({ message: 'Problem not found or unauthorized.' });
     }
 
     return res.json({
-      message: "Problem has been updated.",
+      message: 'Problem has been updated.',
       result: updatedProblem,
     });
   } catch (error) {
@@ -127,7 +163,7 @@ exports.deleteProblem = async (req, res) => {
     if (!existingProblem) {
       return res
         .status(404)
-        .json({ message: "Problem not found or unauthorized." });
+        .json({ message: 'Problem not found or unauthorized.' });
     }
 
     const isDeleted = await problemService.deleteProblem(id, {
@@ -137,21 +173,21 @@ exports.deleteProblem = async (req, res) => {
     if (!isDeleted) {
       return res
         .status(404)
-        .json({ message: "Problem not found or unauthorized." });
+        .json({ message: 'Problem not found or unauthorized.' });
     }
 
     if (existingProblem.image_url) {
       try {
-        await deleteImageFromBucket(existingProblem.image_url);
+        await deleteImageFromBucket(existingProblem.image_url, id);
       } catch (cleanupError) {
         console.warn(
-          "Could not delete image from MinIO:",
-          cleanupError.message,
+          'Could not delete image from MinIO:',
+          cleanupError.message
         );
       }
     }
 
-    return res.json({ message: "Problem has been deleted." });
+    return res.json({ message: 'Problem has been deleted.' });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
@@ -160,16 +196,21 @@ exports.deleteProblem = async (req, res) => {
 exports.uploadProblemImage = async (req, res) => {
   try {
     if (!req.processedFile) {
-      return res
-        .status(400)
-        .json({
-          status: "error",
-          message: "No image added or invalid format provided.",
-        });
+      return res.status(400).json({
+        status: 'error',
+        message: 'No image added or invalid format provided.',
+      });
     }
 
     const { sessionId, userId, id } = req.params;
     const { buffer, filename, mimetype } = req.processedFile;
+
+    if (!SERVER_IMAGE_KEY_REGEX.test(filename)) {
+      return res.status(400).json({
+        status: 'error',
+        message: 'Invalid generated image key.',
+      });
+    }
 
     const existingProblem = await problemService.getProblemById(id, {
       sessionId,
@@ -177,12 +218,11 @@ exports.uploadProblemImage = async (req, res) => {
     });
     if (!existingProblem) {
       return res.status(404).json({
-        status: "error",
-        message: "Could not find bouldering problem.",
+        status: 'error',
+        message: 'Could not find bouldering problem.',
       });
     }
 
-    // Upload image to MinIO / S3
     const uploadParams = {
       Bucket: process.env.S3_BUCKET_NAME,
       Key: filename,
@@ -192,35 +232,31 @@ exports.uploadProblemImage = async (req, res) => {
 
     await s3Client.send(new PutObjectCommand(uploadParams));
 
-    // Create public URL
     const fileUrl = `/api/images/${filename}`;
-    const updateProblem = await problemService.updateProblemImage(id, fileUrl);
+    const updatedProblem = await problemService.updateProblemImage(id, fileUrl);
 
-    // Removes old image from MinIO after the new image is saved
     if (existingProblem.image_url && existingProblem.image_url !== fileUrl) {
       try {
-        await deleteImageFromBucket(existingProblem.image_url);
+        await deleteImageFromBucket(existingProblem.image_url, id);
       } catch (cleanupError) {
         console.warn(
-          "Could not delete old image from MinIO:",
-          cleanupError.message,
+          'Could not delete old image from MinIO:',
+          cleanupError.message
         );
       }
     }
 
     res.status(200).json({
-      status: "success",
-      message: "Image has been uploaded and saved!",
-      problem: updateProblem,
+      status: 'success',
+      message: 'Image has been uploaded and saved!',
+      problem: updatedProblem,
     });
   } catch (error) {
-    console.error("Error during image upload", error);
-    res
-      .status(500)
-      .json({
-        status: "error",
-        message: "Could not upload current image: " + error.message,
-      });
+    console.error('Error during image upload', error);
+    res.status(500).json({
+      status: 'error',
+      message: 'Could not upload current image: ' + error.message,
+    });
   }
 };
 
@@ -235,21 +271,21 @@ exports.deleteProblemImage = async (req, res) => {
     if (!problem) {
       return res
         .status(404)
-        .json({ message: "Problem not found or unauthorized." });
+        .json({ message: 'Problem not found or unauthorized.' });
     }
 
     if (problem.image_url) {
-      await deleteImageFromBucket(problem.image_url);
+      await deleteImageFromBucket(problem.image_url, id);
     }
 
     const updatedProblem = await problemService.updateProblemImage(id, null);
 
     return res.json({
-      message: "Problem image has been deleted.",
+      message: 'Problem image has been deleted.',
       problem: updatedProblem,
     });
   } catch (error) {
-    console.error("Error deleting problem image:", error);
+    console.error('Error deleting problem image:', error);
     return res.status(500).json({ error: error.message });
   }
 };
