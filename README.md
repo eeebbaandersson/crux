@@ -10,7 +10,7 @@ CRUX is a minimalist, dark-themed Vue.js web application designed to log, filter
 
 🔗 **Live Frontend Demo:** [eeebbaandersson.github.io/crux/](https://eeebbaandersson.github.io/crux/)
 
-⚠️ **Note on Live Demo –** The GitHub Pages version runs purely client-side using `localStorage`. To run the full-stack version, follow the local setup instructions below.
+⚠️ **Note on Live Demo –** The GitHub Pages version runs purely client-side using `localStorage` and does not support image uploads or image management (as these require the backend API and S3/MinIO storage to be running). 
 
 ---
 
@@ -79,4 +79,4 @@ Open `index.html` using **Live Server** in VS Code (or open the file directly in
 ## 🚀 Upcoming Features
 
 * **Advanced Analytics:** Dynamic progress charts over time (grade progression and style breakdown graphs).
-* **Full Cloud Deployment:** Host backend API and PostgreSQL on cloud plattform. 
+* **Full Cloud Deployment:** Host backend API, PostgreSQL, and S3 object storage on a cloud platform.
