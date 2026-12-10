@@ -4,13 +4,11 @@
 <img src="images/app-preview.png" alt="CRUX - Bouldering Tracker Preview" width="1000">
 </p>
 
-
-
-CRUX is a minimalist, dark-themed Vue.js web application designed to log, filter, and keep track of bouldering climbs, active projects, and session stats. Built with a **mobile-first approach** for quick and seamless logging right at the gym.
+CRUX is a web application designed to log, filter, and keep track of bouldering climbs, active projects, and session stats. Built with a **mobile-first approach** for quick and seamless logging right at the gym.
 
 🔗 **Live Frontend Demo:** [eeebbaandersson.github.io/crux/](https://eeebbaandersson.github.io/crux/)
 
-⚠️ **Note on Live Demo –** The GitHub Pages version runs purely client-side using `localStorage`. To run the full-stack version, follow the local setup instructions below.
+⚠️ **Note on Live Demo –** The GitHub Pages version runs purely client-side using `localStorage` and does not support image uploads or image management (as these require the backend API and S3/MinIO storage to be running). 
 
 ---
 
@@ -19,11 +17,10 @@ CRUX is a minimalist, dark-themed Vue.js web application designed to log, filter
 * **User Authentication & Accounts:** Complete registration and login system with persistent user sessions and easy accessible Demo Mode.
 * **Climbing Session Management:** Start active climbing sessions, group climbs by date and gym, and track ongoing gym visits in real-time.
 * **Log & Edit Climbs:** Add new climbs or update existing ones with gym name, date, grade, attempts count, style, status, and optional notes.
-* **Auto-Calculated Flashes:** Logs with 1 attempt and `Send` status automatically get tagged and tracked as a **Flash**.
 * **Filter System:** Instantly filter logged problems by **Status** (*Flash, Send, Project, Reset*), **Grade**, or **Style** (*Dyno, Overhang, Roof, Slab, Vertical*).
 * **Live Stats Counter:** Hero dashboard displaying total Flashes, total Sends, and active Projects.
 * **User Profile & Settings:** Manage username, favorite climbing style, and view total "Unfinished Business" (reset routes).
-* **Full-stack Integration** RESTful API connected to a PostgreSQL database with offline `localStorage` fallback.
+* **Full-stack Integration:** RESTful API connected to a PostgreSQL database with offline `localStorage` fallback.
 * **Responsive Layout:** Designed for desktop and mobile, with specific Safari/iOS optimizations.
 
 
@@ -79,4 +76,4 @@ Open `index.html` using **Live Server** in VS Code (or open the file directly in
 ## 🚀 Upcoming Features
 
 * **Advanced Analytics:** Dynamic progress charts over time (grade progression and style breakdown graphs).
-* **Full Cloud Deployment:** Host backend API and PostgreSQL on cloud plattform. 
+* **Full Cloud Deployment:** Host backend API, PostgreSQL, and S3 object storage on a cloud platform.
